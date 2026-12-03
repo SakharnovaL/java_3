@@ -1,5 +1,6 @@
 package passengers;
-
+import models.Direction;                                                            //чтоб можно было использовать константы
+//надо добавить распознавание на какой этаж едет пассажир
 public class Passenger{
     //неизменяемые поля, которые заполняются при создании пассажира
     private final int id;                                                           //номер пассажира
@@ -39,6 +40,16 @@ public class Passenger{
             return 0;
         }
         return (arrive_time - board_time) / 1000000;
+    }
+
+    public Direction get_direction(){
+        if (start_floor > final_floor){
+            return Direction.DOWN;
+        }
+        else if (start_floor < final_floor){
+            return Direction.UP;
+        }
+        return Direction.IDLE;
     }
     //геттеры для всех атрибутов класса
     public int get_id(){
