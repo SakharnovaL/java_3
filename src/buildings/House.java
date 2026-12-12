@@ -10,18 +10,19 @@ public class House {
     private final List<Floor> floors;                                                                                   //список всех этажей
     private final int total_lifts;                                                                                      //сколько всего лифтов
     private final List<Lift> lifts;
+    private final float lift_capacity;
 
-    public House(int total_floors, int total_lifts){                                                                    //конструктор
+    public House(int total_floors, int total_lifts, float lift_capacity){                                                                    //конструктор
         this.total_floors = total_floors;
         this.total_lifts = total_lifts;
         this.floors = new ArrayList<>(total_floors);
         this.lifts = new ArrayList<>(total_lifts);
+
         for (int i = 1; i < total_floors + 1; i++){                                                                     //заполняем список номерами наших этажей
             floors.add(new Floor(i));
         }
-        //НАДО ПЕРЕДЕЛАТЬ
-        for(int i = 1; i < total_lifts + 1; i++){                                                                       //заполняем список с лифтами
-            lifts.add(new Lift());
+        for (int i = 1; i < total_lifts + 1; i++) {
+            lifts.add(new Lift(i, this, lift_capacity, 1));
         }
     }
 
