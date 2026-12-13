@@ -49,13 +49,11 @@ public class Main{
         for (Thread t : liftThreads) t.join();
 
         //итог
-        System.out.println("\n=== ИТОГ ===");
-        for (Lift l : house.get_lifts()) {
-            System.out.println("Lift " + l.get_id()
-                    + ": этаж " + l.get_current_floor()
-                    + ", пассажиров " + l.get_passenger_count()
-                    + ", вес " + l.get_current_weight());
-        }
-        house.print_house();
+        System.out.println("\nСимуляция завершена.");
+        house.print_house(); //выводим очереди на этажах (кто не уехал)
+
+        //получаем список всех пассажиров из генератора и передаем в дом для отчета
+        List<Passenger> all_passengers = gen.get_all_passengers();
+        house.print_report(all_passengers);
     }
 }
