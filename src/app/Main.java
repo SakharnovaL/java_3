@@ -5,15 +5,35 @@ import lifts.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Scanner;
 
 public class Main{
     public static void main(String[] args) throws InterruptedException{
         //надо параметры пассажиров принимать с клавиатуры и спрашиввать сколько домов, и сколько секунд генерить пассажиров (или сделать прием данных по типу 25 s, 52 min и тд)
+
+        InputHelper input = new InputHelper();
+
+        System.out.println("=== НАСТРОЙКА СИМУЛЯЦИИ ЛИФТОВ ===");
+        int floors = input.readInt("Количество этажей", 2, 50);
+        int lifts_count = input.readInt("Количество лифтов", 1, 10);
+        float capacity = input.readFloat("Грузоподъёмность каждого лифта (кг)", 50f, 2000f);
+
+        System.out.println("\n--- Параметры потока вызовов ---");
+        int min_delay = input.readInt("Мин. интервал между вызовами (мс)", 50, 10_000);
+        int max_delay = input.readInt("Макс. интервал между вызовами (мс)", min_delay, 30_000);
+
+        System.out.println("\n=== ЗАПУСК СИМУЛЯЦИИ ===\n");
+        //вес пассажиров
+        float min_weight = 50f;
+        float max_weight = 120f;
+
         //дом: 12 этажей, 3 лифта, 250 кг
-        House house = new House(12, 3, 250f);
+        //House house = new House(12, 3, 250f);
+
+        House house = new House(floors, lifts_count, capacity);
 
         //генератор: интервал 500-2500 мс, вес 50-120 кг
-        PassengerGenerator gen = new PassengerGenerator(house, 500, 2500, 50f, 120f);
+        PassengerGenerator gen = new PassengerGenerator(house, min_delay, max_delay, min_weight, max_weight);;
         Thread genThread = new Thread(gen, "Generator");
 
         //диспетчер
@@ -32,9 +52,14 @@ public class Main{
         for (Thread t : liftThreads) t.start();
         genThread.start();
 
-        //симуляция 20 секунд
-        Thread.sleep(20_000);
+        System.out.println("Симуляция запущена. Нажмите Enter для остановки...");
+        Scanner stopScanner = new Scanner(System.in);
+        stopScanner.nextLine();
 
+        //симуляция 20 секунд
+        //Thread.sleep(20_000);
+
+        System.out.println("\n=== ОСТАНОВКА ===\n");
         //остановка
         gen.stop();
         genThread.interrupt();
@@ -49,7 +74,6 @@ public class Main{
         for (Thread t : liftThreads) t.join();
 
         //итог
-        System.out.println("\nСимуляция завершена.");
         house.print_house(); //выводим очереди на этажах (кто не уехал)
 
         //получаем список всех пассажиров из генератора и передаем в дом для отчета

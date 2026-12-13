@@ -291,8 +291,9 @@ public class Lift implements Runnable {
 
     //диспетчер назначает вызов этому лифту
     public void assign(int floor, Direction dir) {
-        assigned.putIfAbsent(floor, dir);
-        System.out.println("[Lift " + id + "] получил вызов: этаж " + floor + " " + dir);
+        if (assigned.putIfAbsent(floor, dir) == null) {
+            System.out.println("[Lift " + id + "] получил вызов: этаж " + floor + " " + dir);
+        }
     }
 
     //проверка, назначен ли этот вызов на лифт

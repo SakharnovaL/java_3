@@ -59,6 +59,14 @@ public class Dispatcher implements Runnable {
      * назначения на этот этаж/направление
      */
     private void assign_if_better(int floor, Direction dir, List<Lift> lifts) {
+        //проверяем назначен ли вызов уже комуто
+        for (Lift lift : lifts) {
+            if (lift.is_assigned(floor, dir)) {
+                return; //вызов уже обрабатывается, второй раз не назначаем
+            }
+        }
+
+        //ищем лучший своьодный лифт
         Lift best = null;
         int best_priority = Integer.MAX_VALUE;
         int best_dist = Integer.MAX_VALUE;
