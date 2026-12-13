@@ -2,6 +2,8 @@ package passengers;
 
 import buildings.House;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.ArrayList;
+import java.util.List;
 
 public class PassengerGenerator implements Runnable{
     //параметры задаваемые пользователем
@@ -13,6 +15,8 @@ public class PassengerGenerator implements Runnable{
     //параметры, которые в начале будут одинаковыми для всех
     private int passenger_counter = 1;                                                                                  //генератор id пассажиров
     private volatile boolean is_run = true;                                                                             //флаг для остановки генератора
+
+    private final List<Passenger> all_passengers = new ArrayList<>();                                                   //список всех созданных пассажиров для отчета
 
     public PassengerGenerator (House house, int min_delay_ms, int max_delay_ms, float min_weight, float max_weight){     //конструктор
         this.house = house;
@@ -38,7 +42,13 @@ public class PassengerGenerator implements Runnable{
                 }
                 float weight = Math.round((min_weight + random.nextFloat() * (max_weight - min_weight)) * 10.0f) / 10.0f;//random.nextFloat() выдает случайное число от 0.0 до 1.0, потом проводим математические махинации и получаем число в пределах нашего разброса весов. 10.0f красивое округление до одного знака после запятой. и я считаю, это строчка полное свинство, можно было на 1 знак меньше быть, чтоб комментарии красиво выглядели
                 Passenger passenger = new Passenger(passenger_counter++, weight, start_floor, final_floor);             //создали человека с только что нагенерированными параметрами
+
+
+                //сохраняем пассажира в список
+                synchronized (all_passengers) { all_passengers.add(passenger); }
+
                 house.add_passenger(passenger);                                                                         //добавили бро в дом
+
                 //может только для отладки и потом надо будет удалить
                 passenger.print_passenger();                                                                            //выводим информацию о только что созданном человеке
                 int sllep_time = random.nextInt(min_delay_ms, max_delay_ms + 1);                                 //рандом время ожидания, через которое снова вызовется генератор
@@ -53,5 +63,12 @@ public class PassengerGenerator implements Runnable{
 
     public void stop(){                                                                                                 //стопаем генератор из main
         is_run = false;
+    }
+
+    //геттер для получения списка
+    public List<Passenger> get_all_passengers() {
+        synchronized (all_passengers) {
+            return new ArrayList<>(all_passengers);
+        }
     }
 }

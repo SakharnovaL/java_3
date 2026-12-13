@@ -9,7 +9,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Lift implements Runnable {
-
     private final int id;
     private final House house;
     private final float max_weight;
@@ -27,6 +26,9 @@ public class Lift implements Runnable {
     private static final int DOOR_TIME_MS   = 400;  //открытие/закрытие дверей
     private static final int IDLE_SLEEP_MS  = 200;  //пауза, когда нечего делать
 
+    //назначенные диспетчером вызовы: этаж -> направление
+    private final java.util.Map<Integer, Direction> assigned = new java.util.concurrent.ConcurrentHashMap<>();
+
     public Lift(int id, House house, float max_weight, int start_floor) {
         this.id = id;
         this.house = house;
@@ -36,7 +38,7 @@ public class Lift implements Runnable {
 
     @Override
     public void run() {
-        System.out.println("[Lift " + id + "] стартовал на этаже " + current_floor);
+        System.out.println("[Лифт " + id + "] стартовал на " + current_floor + " этаже");
         try {
             while (is_run && !Thread.currentThread().isInterrupted()) {
                 step();
@@ -44,7 +46,7 @@ public class Lift implements Runnable {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-        System.out.println("[Lift " + id + "] остановлен на этаже " + current_floor);
+        System.out.println("[Лифт " + id + "] остановлен на " + current_floor + " этаже");
     }
 
     private void step() throws InterruptedException {
@@ -64,6 +66,29 @@ public class Lift implements Runnable {
 
             //на новом этаже пробуем подобрать попутных
             pick_up();
+            return;
+        }
+
+        //пассажиров нема - проверяем назначения от диспетчера
+        Integer target = nearest_assigned_floor();
+        if (target != null) {
+            Direction dir = assigned.get(target);
+            //на текущем этаже - сразу подбираем бедолагу
+            if (target == current_floor) {
+                direction = dir;
+                pick_up_here();
+                clear_assignment(target);
+                return;
+            }
+            //едем в сторону target
+            direction = (target > current_floor) ? Direction.UP : Direction.DOWN;
+            move_one_floor();
+            //на новом этаже, если он назначен - подбираем
+            if (target == current_floor) {
+                direction = dir;
+                pick_up_here();
+                clear_assignment(target);
+            }
             return;
         }
 
@@ -88,6 +113,20 @@ public class Lift implements Runnable {
         pick_up();
     }
 
+    //ближайший назначенный этаж
+    private Integer nearest_assigned_floor() {
+        Integer best = null;
+        int best_dist = Integer.MAX_VALUE;
+        for (Integer f : assigned.keySet()) {
+            int dist = Math.abs(f - current_floor);
+            if (dist < best_dist) {
+                best_dist = dist;
+                best = f;
+            }
+        }
+        return best;
+    }
+
     //высадка
     private void drop_off() {
         boolean dropped = false;
@@ -97,10 +136,7 @@ public class Lift implements Runnable {
                 p.set_arrive_time();
                 passengers.remove(i);
                 dropped = true;
-                System.out.println("[Lift " + id + "] этаж " + current_floor
-                        + ": вышел пассажир " + p.get_id()
-                        + " (ждал " + p.get_wait_time_mils() + " мс, ехал "
-                        + p.get_travel_time_mils() + " мс)");
+                System.out.printf("[Лифт %d] Этаж %d: ВЫШЕЛ пассажир #%d (ждал %d мс, ехал %d мс)%n", id, current_floor, p.get_id(), p.get_wait_time_mils(), p.get_travel_time_mils());
             }
         }
         if (dropped) {
@@ -168,11 +204,13 @@ public class Lift implements Runnable {
         }
         p.set_board_time();
         passengers.add(p);
-        System.out.println("[Lift " + id + "] этаж " + current_floor
-                + ": сел пассажир " + p.get_id()
-                + " (вес " + p.get_weight() + ", свободно было " + free + ")");
-        //после посадки направление фиксируем
         direction = dir;
+
+        //снимаем назначение, если оно было на этот этаж/направление
+        if (is_assigned(current_floor, dir)) {
+            clear_assignment(current_floor);
+        }
+        System.out.printf("[Лифт %d] Этаж %d: СЕЛ пассажир #%d (вес %.1f, свободно %.1f)%n", id, current_floor, p.get_id(), p.get_weight(), free);
         return true;
     }
 
@@ -181,7 +219,7 @@ public class Lift implements Runnable {
         if (direction == Direction.UP) {
             if (current_floor < house.get_total_floors()) {
                 current_floor++;
-                System.out.println("[Lift " + id + "] -> этаж " + current_floor);
+                System.out.printf("[Лифт %d] -> этаж %d%n", id, current_floor);
                 Thread.sleep(MOVE_TIME_MS);
             } else {
                 // упёрлись в верх -дальше некуда
@@ -190,7 +228,7 @@ public class Lift implements Runnable {
         } else if (direction == Direction.DOWN) {
             if (current_floor > 1) {
                 current_floor--;
-                System.out.println("[Lift " + id + "] -> этаж " + current_floor);
+                System.out.printf("[Лифт %d] -> этаж %d%n", id, current_floor);
                 Thread.sleep(MOVE_TIME_MS);
             } else {
                 direction = Direction.UP;
@@ -244,6 +282,23 @@ public class Lift implements Runnable {
 
     public void stop() {
         is_run = false;
+    }
+    //диспетчер назначает вызов этому лифту
+
+    public void assign(int floor, Direction dir) {
+        if (assigned.putIfAbsent(floor, dir) == null) {
+            System.out.printf("[Лифт %d] Получен вызов: этаж %d -> %s%n", id, floor, dir);
+        }
+    }
+
+    //проверка, назначен ли этот вызов на лифт
+    public boolean is_assigned(int floor, Direction dir) {
+        return assigned.get(floor) == dir;
+    }
+
+    //снимает назначение когда вызов отработан или отменен
+    private void clear_assignment(int floor) {
+        assigned.remove(floor);
     }
 
     //геттеры (для отчёта и диспетчера)
