@@ -17,6 +17,7 @@ public class House {
         this.total_lifts = total_lifts;
         this.floors = new ArrayList<>(total_floors);
         this.lifts = new ArrayList<>(total_lifts);
+        this.lift_capacity = lift_capacity;
 
         for (int i = 1; i < total_floors + 1; i++){                                                                     //заполняем список номерами наших этажей
             floors.add(new Floor(i));
@@ -49,6 +50,8 @@ public class House {
     public List<Lift> get_lifts(){
         return lifts;
     }
+
+    public float get_lift_capacity() { return lift_capacity; }
 
     public void print_house(){                                                                                          //красивый вывод
         System.out.println("всего этажей в доме: " + total_floors + ", всего лифтов в доме: " + total_lifts);
