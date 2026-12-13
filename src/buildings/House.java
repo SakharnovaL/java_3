@@ -53,12 +53,26 @@ public class House {
 
     public float get_lift_capacity() { return lift_capacity; }
 
-    public void print_house(){                                                                                          //красивый вывод
-        System.out.println("всего этажей в доме: " + total_floors + ", всего лифтов в доме: " + total_lifts);
-        System.out.println("состояние каждого этажа");
-        for(Floor f : floors){
-            f.print_floor();
+    public void print_house() {
+        System.out.println("\n" + "=".repeat(60));
+        System.out.println("СОСТОЯНИЕ ЭТАЖЕЙ (ожидающие пассажиры)");
+        System.out.println("=".repeat(60));
+        System.out.printf("Всего этажей: %d | Всего лифтов: %d%n", total_floors, total_lifts);
+        System.out.println("-".repeat(60));
+
+        boolean any_waiting = false;
+        for (Floor f : floors) {
+            //печатаем только те этажи, где кто-то есть
+            if (f.wait_up() || f.wait_down()) {
+                f.print_floor();
+                any_waiting = true;
+            }
         }
+
+        if (!any_waiting) {
+            System.out.println("  Все этажи пусты. Все пассажиры развезены!");
+        }
+        System.out.println("=".repeat(60) + "\n");
     }
 
     public void print_report(List<Passenger> all_passengers) {
@@ -100,19 +114,19 @@ public class House {
 
         System.out.println("Всего создано пассажиров: " + total);
         System.out.println("Успешно доехали:         " + delivered);
-        System.out.println("Едут прямо сейчас:       " + in_progress);
-        System.out.println("Остались ждать на этажах:" + waiting);
+        System.out.println("Едут сейчас:       " + in_progress);
+        System.out.println("Ждут лифт:" + waiting);
 
-        System.out.println("\n--- Статистика времени ---");
+        System.out.println("\nСТАТИСТИКА ВРЕМЕНИ");
         if (delivered > 0) {
             System.out.println("Среднее время ожидания лифта: " + (sum_wait / delivered) + " мс");
             System.out.println("Максимальное время ожидания:  " + max_wait + " мс");
             System.out.println("Среднее время в пути:         " + (sum_travel / delivered) + " мс");
         } else {
-            System.out.println("Никто еще не доехал, статистики по времени нет.");
+            System.out.println("Никто еще не доехал, статистики по времени нет :(");
         }
 
-        System.out.println("\n--- Состояние лифтов ---");
+        System.out.println("\nСОСТОЯНИЕ ЛИФТОВ");
         for (Lift l : lifts) {
             System.out.println("Лифт " + l.get_id()
                     + " | Этаж: " + l.get_current_floor()

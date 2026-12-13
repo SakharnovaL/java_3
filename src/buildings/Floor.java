@@ -56,20 +56,25 @@ public class Floor{
         return number;
     }
 
-    public void print_floor(){
-        System.out.println("номер этажа: " + number);
-        System.out.println("в очереди наверх " + up_queue.size() + " пассажиров");
-        if (wait_up()){
-            for(Passenger p : up_queue){
+    public void print_floor() {
+        // Если на этаже никого нет, выводим одной короткой строкой
+        if (!wait_up() && !wait_down()) {
+            System.out.printf("  Этаж %2d: [пусто]%n", number);
+            return;
+        }
+
+        System.out.printf("  Этаж %2d:%n", number);
+
+        if (wait_up()) {
+            System.out.println("    -> UP:");
+            for (Passenger p : up_queue) {
                 p.print_passenger();
-                System.out.println();
             }
         }
-        System.out.println("в очереди вниз " + down_queue.size() + " пассажиров");
-        if (wait_down()){
-            for(Passenger p : down_queue){
+        if (wait_down()) {
+            System.out.println("    -> DOWN:");
+            for (Passenger p : down_queue) {
                 p.print_passenger();
-                System.out.println();
             }
         }
     }

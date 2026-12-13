@@ -23,6 +23,9 @@ public class Main{
         int max_delay = input.readInt("Макс. интервал между вызовами (мс)", min_delay, 30_000);
 
         System.out.println("\n=== ЗАПУСК СИМУЛЯЦИИ ===\n");
+        System.out.println("Этажей: " + floors + " | Лифтов: " + lifts_count + " | Грузоподъемность: " + capacity + " кг");
+        System.out.println("Интервалы вызовов: " + min_delay + " - " + max_delay + " мс");
+        System.out.println("=".repeat(50) + "\n");
         //вес пассажиров
         float min_weight = 50f;
         float max_weight = 120f;
@@ -59,7 +62,9 @@ public class Main{
         //симуляция 20 секунд
         //Thread.sleep(20_000);
 
-        System.out.println("\n=== ОСТАНОВКА ===\n");
+        System.out.println("\n" + "=".repeat(50));
+        System.out.println("ОСТАНОВКА СИМУЛЯЦИИ");
+        System.out.println("=".repeat(50) + "\n");
         //остановка
         gen.stop();
         genThread.interrupt();

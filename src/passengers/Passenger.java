@@ -80,8 +80,8 @@ public class Passenger{
         return arrive_time;
     }
 
-    public void print_passenger(){                                                  //вывод информации о пассажире
-        System.out.println("вошел пассажир " + id + ". он стоит на " + start_floor + " этаже, а ему нужно на " + final_floor);
-        System.out.println("время нажатия на кнопку: " + call_time + ". время приезда лифта: " + board_time + ". время прибытия на нужный этаж: " + arrive_time);
+    //вывод инфы о пассажире
+    public void print_passenger() {
+        System.out.printf("  Пассажир #%d | %d этаж -> %d этаж | Вес: %.1f кг | %s%n", id, start_floor, final_floor, weight, get_direction());
     }
 }

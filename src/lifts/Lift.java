@@ -38,7 +38,7 @@ public class Lift implements Runnable {
 
     @Override
     public void run() {
-        System.out.println("[Lift " + id + "] стартовал на этаже " + current_floor);
+        System.out.println("[Лифт " + id + "] стартовал на " + current_floor + " этаже");
         try {
             while (is_run && !Thread.currentThread().isInterrupted()) {
                 step();
@@ -46,7 +46,7 @@ public class Lift implements Runnable {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-        System.out.println("[Lift " + id + "] остановлен на этаже " + current_floor);
+        System.out.println("[Лифт " + id + "] остановлен на " + current_floor + " этаже");
     }
 
     private void step() throws InterruptedException {
@@ -136,10 +136,7 @@ public class Lift implements Runnable {
                 p.set_arrive_time();
                 passengers.remove(i);
                 dropped = true;
-                System.out.println("[Lift " + id + "] этаж " + current_floor
-                        + ": вышел пассажир " + p.get_id()
-                        + " (ждал " + p.get_wait_time_mils() + " мс, ехал "
-                        + p.get_travel_time_mils() + " мс)");
+                System.out.printf("[Лифт %d] Этаж %d: ВЫШЕЛ пассажир #%d (ждал %d мс, ехал %d мс)%n", id, current_floor, p.get_id(), p.get_wait_time_mils(), p.get_travel_time_mils());
             }
         }
         if (dropped) {
@@ -213,9 +210,7 @@ public class Lift implements Runnable {
         if (is_assigned(current_floor, dir)) {
             clear_assignment(current_floor);
         }
-        System.out.println("[Lift " + id + "] этаж " + current_floor
-                + ": сел пассажир " + p.get_id()
-                + " (вес " + p.get_weight() + ", свободно было " + free + ")");
+        System.out.printf("[Лифт %d] Этаж %d: СЕЛ пассажир #%d (вес %.1f, свободно %.1f)%n", id, current_floor, p.get_id(), p.get_weight(), free);
         return true;
     }
 
@@ -224,7 +219,7 @@ public class Lift implements Runnable {
         if (direction == Direction.UP) {
             if (current_floor < house.get_total_floors()) {
                 current_floor++;
-                System.out.println("[Lift " + id + "] -> этаж " + current_floor);
+                System.out.printf("[Лифт %d] -> этаж %d%n", id, current_floor);
                 Thread.sleep(MOVE_TIME_MS);
             } else {
                 // упёрлись в верх -дальше некуда
@@ -233,7 +228,7 @@ public class Lift implements Runnable {
         } else if (direction == Direction.DOWN) {
             if (current_floor > 1) {
                 current_floor--;
-                System.out.println("[Lift " + id + "] -> этаж " + current_floor);
+                System.out.printf("[Лифт %d] -> этаж %d%n", id, current_floor);
                 Thread.sleep(MOVE_TIME_MS);
             } else {
                 direction = Direction.UP;
@@ -288,11 +283,11 @@ public class Lift implements Runnable {
     public void stop() {
         is_run = false;
     }
-
     //диспетчер назначает вызов этому лифту
+
     public void assign(int floor, Direction dir) {
         if (assigned.putIfAbsent(floor, dir) == null) {
-            System.out.println("[Lift " + id + "] получил вызов: этаж " + floor + " " + dir);
+            System.out.printf("[Лифт %d] Получен вызов: этаж %d -> %s%n", id, floor, dir);
         }
     }
 
