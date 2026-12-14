@@ -113,9 +113,9 @@ public class House {
         }
 
         System.out.println("Всего создано пассажиров: " + total);
-        System.out.println("Успешно доехали:         " + delivered);
-        System.out.println("Едут сейчас:       " + in_progress);
-        System.out.println("Ждут лифт:" + waiting);
+        System.out.println("Успешно доехали: " + delivered);
+        System.out.println("Едут сейчас: " + in_progress);
+        System.out.println("Ждут лифт: " + waiting);
 
         System.out.println("\nСТАТИСТИКА ВРЕМЕНИ");
         if (delivered > 0) {
