@@ -1,3 +1,14 @@
+# Многопоточная симуляция работы лифтов
+Консольное приложение на языке Java, моделирующее работу M лифтов в многоэтажном здании с N этажами в режиме реального времени
+---
+## 1. Архитектура системы
+Проект разделен на логические папки в директории `src`:
+* `app` - точка входа (`Main`) и валидация пользовательского ввода (`InputHelper)
+* `buildings` - модель здания (`House`), этажей с потокобезопасными очередями (`Floor`) и формирование итогового отчета
+* `lifts` - логика движения кабины (`Lift`) и центральный алгоритм распределения (`Dispatcher`)
+* `passengers` - модель пассажира (`Passenger`) и асинхронный генератор заявок (`PassengerGenerator`)
+* `models` - общие перечисления (`Direction`)
+
 ## Список литературы
 * многопоточность в Java - https://javarush.com/groups/posts/6462-kofe-breyk-254-demistifikacija-mnogopotochnosti-v-java-prakticheskoe-rukovodstvo-s-primerami
 * https://javarush.com/groups/posts/1993-mnogopotochnostjh-chto-delajut-metodih-klassa-thread
