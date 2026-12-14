@@ -55,7 +55,14 @@ public class Main{
         for (Thread t : liftThreads) t.start();
         genThread.start();
 
-        System.out.println("Симуляция запущена. Нажмите Enter для остановки...");
+        System.out.println("\n" + "=".repeat(60));
+        System.out.println("\u001B[1;31m"); // жирный красный
+        System.out.println("ВНИМАНИЕ! СИМУЛЯЦИЯ РАБОТАЕТ БЕСКОНЕЧНО ДОЛГО.");
+        System.out.println("ДЛЯ ОСТАНОВКИ НАЖМИТЕ ENTER.");
+        System.out.println("\u001B[0m"); // сброс цвета
+        System.out.println("=".repeat(60) + "\n");
+
+        System.out.println("\u001B[1;31m>>> НАЖМИТЕ ENTER ДЛЯ ОСТАНОВКИ СИМУЛЯЦИИ <<<\u001B[0m\n");
         Scanner stopScanner = new Scanner(System.in);
         stopScanner.nextLine();
 
